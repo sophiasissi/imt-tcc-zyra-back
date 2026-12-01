@@ -146,3 +146,6 @@ vite.config.ts.timestamp-*
 
 # Resultados das avaliações do chat
 test/intencoes/resultados/
+
+# Contexto local do Claude Code (nao vai para o Git)
+CLAUDE.md

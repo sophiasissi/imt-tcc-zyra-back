@@ -194,7 +194,7 @@ const FORA_DO_TOM_NO_ENCONTRO: Categoria[] = ['CAMISA', 'SHORT'];
 const PENALIDADE_NO_ENCONTRO = 4;
 
 /**
- * Jantar romântico e date (pedido da Sophia, 10/11/2026: "Jantar romântico
+ * Jantar romântico e date ("Jantar romântico
  * hoje à noite" veio com camiseta básica com logo, jaqueta grossa, jeans
  * estampado e tênis). Pelos guias de date: peças lisas e arrumadas, vestido
  * ou saia midi, blusa elegante, tecido com caimento (cetim, seda, viscose),
@@ -221,9 +221,9 @@ function notaDoEncontro(peca: PecaRica) {
   return nota;
 }
 
-// Balada (pedido da Sophia, 05/11/2026): o vestido longo pesa contra; a saia
+// Balada: o vestido longo pesa contra; a saia
 // longa sai, e o tênis vem no lugar do sapato e da sandália de salto. A bota
-// fica (over the knee e western são de balada, pela lista dela).
+// fica (over the knee e western são de balada).
 const PENALIDADE_VESTIDO_LONGO_NA_BALADA = 2;
 const SALTOS_SEM_BOTA: Categoria[] = ['SAPATO', 'SANDALIA'];
 
@@ -248,8 +248,7 @@ function foraDoPasseio(peca: PecaRica) {
 }
 
 /**
- * Look com conjunto inteiro (pedido da Sophia, 10/11/2026: "tenho vários
- * conjuntos de trabalho e de festa"). Fica dentro da margem do sorteio: o
+ * Look com conjunto inteiro. Fica dentro da margem do sorteio: o
  * conjunto aparece mais, mas não toda vez.
  */
 const BONUS_DO_CONJUNTO = 1.5;
@@ -281,8 +280,8 @@ function marcarCamadaDoLookAnterior(pecas: PecaRica[], anteriores: Set<string>):
 }
 
 /**
- * Rodízio entre conversas (pedido da Sophia, 05/11/2026: "sempre me mostra as
- * mesmas roupas"). A peça que saiu num look sugerido perde pontos, e a perda
+ * Rodízio entre conversas (para não mostrar sempre as mesmas roupas). A peça
+ * que saiu num look sugerido perde pontos, e a perda
  * cai pela metade a cada 3 dias. Ela só perde para uma peça tão boa quanto
  * ela para o pedido: a de alfaiataria usada ontem ainda ganha do jeans no
  * trabalho, mas reveza com outra de alfaiataria. Precisa passar de
@@ -535,7 +534,7 @@ function notaDaChuva(peca: PecaRica, ocasiao: Intencao['ocasiao']) {
 }
 
 /**
- * Conforto (pedido da Sophia, 10/11/2026: "look confortável para uma viagem
+ * Conforto ("look confortável para uma viagem
  * de carro longa" veio com cropped de couro e calça de couro de alfaiataria, e
  * o conjunto de moletom ficou de fora). Pelos guias de viagem: horas sentado
  * pedem tecido macio e com elasticidade (moletom, malha, algodão, linho),
@@ -625,7 +624,7 @@ function notaDaPeca(
 /**
  * Tecidos que não vão juntos no mesmo look. Por enquanto só o soft (pijama,
  * pelúcia), que não combina com peça de sair. As próximas regras de material
- * entram aqui, ou no arquivo de regras por cenário do Gustavo.
+ * entram aqui.
  */
 const MATERIAIS_QUE_NAO_COMBINAM: [Material, Material[]][] = [
   ['SOFT', ['JEANS', 'COURO', 'ALFAIATARIA', 'CETIM', 'LINHO']],
@@ -669,7 +668,7 @@ function vistasDoLook(look: PecaRica[]): PecaRica[][] {
 // Tecidos de casaco que já são agasalho: moletom por baixo deles é demais.
 const AGASALHOS_GROSSOS: Material[] = ['MOLETOM', 'TRICO', 'SOFT'];
 
-// Regra das 3 cores (pedido da Sophia, 23/10/2026).
+// Regra das 3 cores: no máximo 3 famílias de cor à vista.
 const MAXIMO_DE_CORES = 3;
 
 /** "AZUL_CLARO", "PRETO_": a cor exata da peça, família e tom. */
@@ -698,8 +697,8 @@ function harmoniaDaVista(look: PecaRica[], agruparMesmaCor: boolean) {
   // Peças de formalidades muito diferentes não combinam (ex.: blazer com tênis esportivo).
   const niveis = look.map((p) => NIVEL_FORMALIDADE[p.formalidade]);
   if (Math.max(...niveis) - Math.min(...niveis) > 1) nota -= 3;
-  // Roupa de treino com peça social ou de alfaiataria é quase proibido
-  // (10/11/2026): a camiseta dry-fit saiu com a calça de alfaiataria. Só
+  // Roupa de treino com peça social ou de alfaiataria é quase proibido (a
+  // camiseta dry-fit saía com a calça de alfaiataria). Só
   // acontece com peça pedida pelo nome, porque o treino só entra na atividade
   // física, onde a peça social já é proibida.
   if (
@@ -755,7 +754,7 @@ function deixaOBracoDeFora(peca: PecaRica, mangas: PecaRica['manga'][]) {
 const PENALIDADE_FORTE = 20;
 
 /**
- * Bota com a parte de baixo (lista da Sophia, 05/11/2026):
+ * Bota com a parte de baixo:
  * - over the knee: com minissaia, vestido curto ou short; com saia ou
  *   vestido abaixo do joelho, o cano some e a perna fica escondida;
  * - cano longo: com saia lápis ou midi e vestido abaixo do joelho (a bota
@@ -800,7 +799,7 @@ const temCamadaComManga = (look: PecaRica[]) =>
  * nota: com nota, o look sem manga saía quando o armário não tinha outro.
  * Só vale para peças que o motor escolheu: se a pessoa pediu a peça, ela entra.
  * O colete sozinho, como blusa, fica de fora da regra: colete e calça é um
- * look de trabalho (pedido da Sophia, 05/11/2026).
+ * look de trabalho.
  */
 function bracoDeForaNoTrabalho(look: PecaRica[], intencao: Intencao, pedidas: Set<PecaRica>) {
   return (
@@ -841,8 +840,8 @@ const mostraAsPernas = (p: PecaRica) =>
   p.categoria === 'SHORT' ||
   ((p.categoria === 'SAIA' || p.categoria === 'VESTIDO') && p.curta === true);
 
-// Perna de fora no tempo fresco (pedido da Sophia, 10/11/2026: cinema à noite
-// com 16 a 18 °C veio de saia). Pela tabela de roupa por temperatura, abaixo
+// Perna de fora no tempo fresco (cinema à noite com 16 a 18 °C saía de saia).
+// Pela tabela de roupa por temperatura, abaixo
 // de 20 °C já pede casaco, e à noite esfria mais; a saia midi ou longa cobre.
 const PENALIDADE_PERNA_NO_FRESCO = 4;
 const PENALIDADE_PERNA_NO_FRIO = 8;
@@ -881,7 +880,7 @@ function cimaAMostra(look: PecaRica[]) {
 const OCASIOES_SEM_EQUILIBRIO: Intencao['ocasiao'][] = ['PRAIA', 'FESTA', 'ACADEMIA'];
 
 /**
- * Equilíbrio do look (pedido da Sophia, 10/11/2026; a "regra da compensação"
+ * Equilíbrio do look (a "regra da compensação"
  * das consultoras de estilo): mostra a parte de cima ou a de baixo, não as
  * duas. Top com minissaia é quase proibido no passeio, no trabalho e em casa;
  * na praia, na festa, na academia e no calor, vale.
@@ -894,7 +893,7 @@ function notaDoEquilibrio(look: PecaRica[], intencao: Intencao) {
 }
 
 /**
- * Look de uma cor (pedido da Sophia, 23/10/2026): exatamente duas peças da
+ * Look de uma cor: exatamente duas peças da
  * mesma cor e do mesmo tom (azul claro com azul claro), nenhuma outra peça
  * daquela cor e o resto neutro. Três peças da mesma cor pesam demais.
  * Devolve a cor do par ou null se o look não serve.
@@ -948,7 +947,7 @@ export function montarLook(
   }
 
   const aleatorio = opcoes.aleatorio ?? Math.random;
-  // Moletom de 14 a 20 °C (pedido da Sophia, 10/11/2026): no ameno que pede
+  // Moletom de 14 a 20 °C: no ameno que pede
   // camada leve (tarde abaixo de 20 °C ou manhã/noite abaixo de 16 °C), o
   // moletom não perde por esquentar muito. No frio, ele já vale.
   const moletomNoFresco = (p: PecaRica | null) =>
@@ -1173,8 +1172,8 @@ export function montarLook(
   const calcados = porPapel('CALCADO');
   const sobreposicoes = porPapel('SOBREPOSICAO');
 
-  // Colete sozinho, como blusa: "colete e calça" no trabalho (pedido da
-  // Sophia, 05/11/2026). Ele continua podendo ir por cima de um body.
+  // Colete sozinho, como blusa: "colete e calça" no trabalho. Ele continua
+  // podendo ir por cima de um body.
   superiores.push(
     ...sobreposicoes
       .filter((p) => p.categoria === 'COLETE' && !superiores.some((s) => s.id === p.id))
@@ -1209,7 +1208,7 @@ export function montarLook(
   // Jaqueta ou blazer só entram quando fazem sentido (ou quando o usuário pediu
   // a peça): frio, dia ameno que pede camada leve, pedido formal (menos no
   // calor) ou trabalho sem informação de clima. Antes o trabalho sempre podia
-  // ter camada, e a 21-26 °C saía com jaqueta (05/11/2026).
+  // ter camada, e a 21-26 °C saía com jaqueta.
   // Numa troca que não mexe na camada ("não quero salto"), ela fica como
   // estava: a do look anterior (que está entre as fixas) ou nenhuma. Sem isso,
   // trocar o calçado num dia frio acrescentava uma jaqueta que ninguém pediu.
@@ -1224,8 +1223,8 @@ export function montarLook(
   // conjunto de moletom).
   // O colete não é agasalho (não tem manga): no trabalho ele compõe o look,
   // por cima do body, em qualquer clima. Fora do trabalho, só se pedido
-  // (10/11/2026: no cinema, o colete azul de alfaiataria entrou por cima de um
-  // body cinza como "camada leve").
+  // (no cinema, o colete de alfaiataria entrava por cima de um body como
+  // "camada leve").
   const coleteNoTrabalho = (p: PecaRica) =>
     p.categoria === 'COLETE' && intencao.ocasiao === 'TRABALHO' && !camadaFixa;
   const opcoesDeSobreposicao: (PecaRica | null)[] =
@@ -1242,7 +1241,7 @@ export function montarLook(
         const look = [...base, sobreposicao, calcado].filter((p): p is PecaRica => p !== null);
 
         // O mesmo colete não é a blusa e a camada do mesmo look, e dois coletes
-        // nunca vão juntos (10/11/2026: "quero usar meu colete" veio com um
+        // nunca vão juntos ("quero usar meu colete" vinha com um
         // colete como blusa e outro por cima).
         if (sobreposicao && base.some((p) => p.id === sobreposicao.id)) continue;
         if (sobreposicao?.categoria === 'COLETE' && base.some((p) => p.categoria === 'COLETE')) {
@@ -1261,8 +1260,8 @@ export function montarLook(
           continue;
         }
         // Colete por cima, só de body e só no trabalho: sobre camisa ou blusa
-        // a Sophia não usa (05/11/2026), e fora do trabalho ele não é
-        // agasalho (10/11/2026). "Meu colete" sozinho não basta para ir por
+        // não se usa, e fora do trabalho ele não é
+        // agasalho. "Meu colete" sozinho não basta para ir por
         // cima da camisa: só quando a peça de baixo também foi pedida ("colete
         // por cima da camisa branca").
         const coletePorCimaPedido =
@@ -1335,14 +1334,14 @@ export function montarLook(
         if (par && par[0].material && par[0].material === par[1].material) notaDoLook += 2;
 
         // Conjunto (cima e baixo da mesma cor e tecido): preferência, sem
-        // garantir, para não sair sempre o mesmo (10/11/2026).
+        // garantir, para não sair sempre o mesmo.
         if (conjunto) notaDoLook += BONUS_DO_CONJUNTO;
 
         // No conforto, a camada também precisa ser confortável: a jaqueta de
         // couro entrava por cima do moletom, porque a camada não soma nota.
         if (opcoes.conforto && sobreposicao) notaDoLook += notaDeConforto(sobreposicao);
         // A camada não soma a própria nota, mas a grossura dela conta. Num
-        // jantar com 16 a 19 °C entrou uma jaqueta grossa (10/11/2026).
+        // jantar com 16 a 19 °C entrava uma jaqueta grossa.
         // Com a informação da análise, o casaco pesado (puffer, parka,
         // sobretudo) só vai com frio forte, e ganha nele; sem ela (peça antiga),
         // o casaco que esquenta muito (QUENTE) perde fora do frio.
@@ -1362,8 +1361,7 @@ export function montarLook(
         }
         // No date, a camada também precisa combinar com o tom do encontro.
         if (opcoes.encontro && sobreposicao) notaDoLook += notaDoEncontro(sobreposicao);
-        // O conjunto de moletom é o look confortável por excelência (pedido da
-        // Sophia: "tenho uma calça e um casaco de moletom azul claro").
+        // O conjunto de moletom é o look confortável por excelência.
         if (
           opcoes.conforto &&
           conjunto &&

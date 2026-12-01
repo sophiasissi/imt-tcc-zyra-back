@@ -268,8 +268,20 @@ ${PERGUNTA_SALVAR}`),
       pecasAnteriores: lookNaTela,
     });
     assert.equal(r.tipo, 'CONVERSA');
+    // O app usa o sinal para não perguntar de novo na seta de voltar.
+    assert.equal(r.tipo === 'CONVERSA' && r.recusouSalvar, true);
     assert.equal(servico.salvos.length, 0);
     assert.equal(servico.chamadasIA, 0);
+  });
+
+  it('as outras conversas não vêm marcadas como recusa de salvar', async () => {
+    const servico = criarServico(armarioCompleto, intencao());
+    const r = await servico.sugerir('sub', {
+      mensagem: 'salva',
+      historico: [zyra('Tudo bem! Se quiser outro look, é só pedir.')],
+    });
+    assert.equal(r.tipo, 'CONVERSA');
+    assert.equal(r.tipo === 'CONVERSA' && r.recusouSalvar, undefined);
   });
 
   it('"sim" fora da pergunta de salvar vai para a IA', async () => {

@@ -14,7 +14,8 @@ import { UsersModule } from './users/users.module';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    // So' as rotas com ThrottlerGuard sao limitadas (hoje, /auth/verificar-email).
+    // So' as rotas com ThrottlerGuard sao limitadas: as de entrada do /auth
+    // (login, cadastro, codigos, senha) e as que mexem na conta.
     ThrottlerModule.forRoot({
       throttlers: [{ name: 'default', ttl: 60_000, limit: 10 }],
       errorMessage: 'Muitas tentativas em pouco tempo. Aguarde um minuto e tente novamente.',

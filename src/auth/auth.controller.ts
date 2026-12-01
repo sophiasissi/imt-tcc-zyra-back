@@ -31,12 +31,17 @@ export class AuthController {
     private readonly emailService: EmailService,
   ) {}
 
+  // As rotas de entrada sem login (login, cadastro, códigos e recuperação de
+  // senha) têm limite por IP. O Cognito também limita, mas por conta; o
+  // limite aqui freia quem varre senhas ou códigos de várias contas.
   @Post('forgot-password')
+  @UseGuards(ThrottlerGuard)
   forgotPassword(@Body() body: ForgotPasswordDto) {
     return this.authService.forgotPassword(body.email);
   }
 
   @Post('confirm-forgot-password')
+  @UseGuards(ThrottlerGuard)
   async confirmForgotPassword(@Body() body: ConfirmForgotPasswordDto) {
     const resultado = await this.authService.confirmForgotPassword(
       body.email,
@@ -120,6 +125,7 @@ export class AuthController {
    *    para um ponto em que ele fica incompreensivel.
    */
   @Post('signup')
+  @UseGuards(ThrottlerGuard)
   async signUp(@Body() body: SignUpDto) {
     // Se havia uma conta pendente (nunca confirmada) com este email, ela e'
     // recriada; o perfil que ela gravou no banco sai junto. Ela nunca pode ter
@@ -207,16 +213,19 @@ export class AuthController {
   }
 
   @Post('confirm-signup')
+  @UseGuards(ThrottlerGuard)
   confirmSignUp(@Body() body: ConfirmSignUpDto) {
     return this.authService.confirmSignUp(body.email, body.confirmationCode);
   }
 
   @Post('resend-code')
+  @UseGuards(ThrottlerGuard)
   resendCode(@Body() body: ResendCodeDto) {
     return this.authService.resendConfirmationCode(body.email);
   }
 
   @Post('login')
+  @UseGuards(ThrottlerGuard)
   login(@Body() body: LoginDto) {
     return this.authService.login(body.email, body.password);
   }

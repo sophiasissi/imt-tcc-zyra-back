@@ -63,10 +63,14 @@ const CATEGORIAS_DE_AGASALHO: Categoria[] = ['BLUSA', 'MOLETOM', 'SUETER', 'JAQU
 
 export type RespostaLook =
   | { tipo: 'POUCAS_PECAS'; mensagem: string; faltamSuperiores: number; faltamInferiores: number }
-  | { tipo: 'PERGUNTA' | 'FORA_DE_ESCOPO' | 'CONVERSA'; mensagem: string }
+  /**
+   * recusouSalvar: a pessoa disse "não" para "Quer que eu salve esse look?".
+   * O app deixa de perguntar de novo na seta de voltar.
+   */
+  | { tipo: 'PERGUNTA' | 'FORA_DE_ESCOPO' | 'CONVERSA'; mensagem: string; recusouSalvar?: boolean }
   /**
    * jaEstavaSalvo: as mesmas peças já estavam na galeria; o look só voltou
-   * para o topo. O app mostra um pop-up avisando (pedido da Sophia, 10/11/2026).
+   * para o topo. O app mostra um pop-up avisando.
    */
   | { tipo: 'SALVO'; mensagem: string; lookId: string; jaEstavaSalvo: boolean }
   | { tipo: 'SEM_LOOK'; mensagem: string; avisos: string[] }
@@ -138,7 +142,7 @@ export class LooksService {
     }
 
     if (respostaCurta === 'NAO_SALVAR') {
-      return { tipo: 'CONVERSA', mensagem: RESPOSTA_NAO_SALVAR };
+      return { tipo: 'CONVERSA', mensagem: RESPOSTA_NAO_SALVAR, recusouSalvar: true };
     }
 
     // "Tira a jaqueta": sai do look da tela, sem outra peça no lugar e sem IA.
@@ -216,7 +220,7 @@ export class LooksService {
     }
 
     // Atividade física (correr, trilha, parque): a pessoa vai suar, e só aí
-    // entra a roupa de treino. No motor, é a ocasião ACADEMIA (10/11/2026).
+    // entra a roupa de treino. No motor, é a ocasião ACADEMIA.
     if (
       !encontro &&
       falaDeAtividadeFisica(pedido) &&
@@ -247,13 +251,13 @@ export class LooksService {
 
     // O app só manda o pedido sem localização quando o celular não conseguiu
     // (a pessoa recusou nos pop-ups ou o GPS não respondeu). Aí o look sai sem
-    // previsão, e o chat nunca pergunta se vai fazer frio ou calor (30/11/2026).
+    // previsão, e o chat nunca pergunta se vai fazer frio ou calor.
     const { localizacao } = dto;
     if (!localizacao) {
       this.logger.warn('Pedido sem localização do celular: o look sai sem a previsão do tempo.');
     }
 
-    // Sem o horário, pergunta antes de montar (pedido da Sophia, 10/11/2026):
+    // Sem o horário, pergunta antes de montar:
     // de manhã, à tarde e à noite o clima muda, e a festa de dia não é a da
     // noite. Pergunta quando o horário muda o look: na festa, ou quando há
     // previsão do tempo (localização) e a pessoa não disse o clima. Não pergunta
@@ -399,8 +403,8 @@ export class LooksService {
   }
 
   /**
-   * "Tira a jaqueta", "sem o tênis" com um look na tela (pedido da Sophia,
-   * 10/11/2026: "remove a jaqueta" virou outra camisa no lugar). A peça sai e
+   * "Tira a jaqueta", "sem o tênis" com um look na tela ("remove a jaqueta"
+   * virava outra camisa no lugar). A peça sai e
    * nada entra no lugar; o resto do look fica igual. Fica em código, e não na
    * IA, que lia como troca. Tirar a única peça de cima ou a de baixo deixaria o
    * look incompleto: aí a Zyra explica e oferece a troca, sem trocar sozinha.
@@ -551,6 +555,9 @@ export class LooksService {
       return intencao;
     } catch (error) {
       if (error instanceof ServiceUnavailableException) throw error;
+      // Sem este log, crédito esgotado, chave inválida e falta de rede chegam
+      // ao app como a mesma mensagem e não deixam rastro no terminal.
+      this.logger.error(`Falha ao interpretar o pedido na OpenAI: ${String(error)}`);
       throw new ServiceUnavailableException(
         'Não consegui entender o pedido agora. Tente de novo em instantes.',
       );
@@ -569,7 +576,9 @@ export class LooksService {
         throw new ServiceUnavailableException('O chat de looks está indisponível no momento.');
       }
 
-      this.openai = new OpenAI({ apiKey });
+      // O padrão do SDK espera até 10 min e tenta de novo 2 vezes; o app
+      // desiste em 30 s. 12 s com uma nova tentativa fica abaixo disso.
+      this.openai = new OpenAI({ apiKey, timeout: 12_000, maxRetries: 1 });
     }
 
     return this.openai;
