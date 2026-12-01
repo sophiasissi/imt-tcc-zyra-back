@@ -17,6 +17,7 @@ import {
   descreverPrevisao,
   DIAS_DE_PREVISAO,
   hojeNoBrasil,
+  AVISO_SEM_LOCALIZACAO,
   Localizacao,
 } from './clima';
 import {
@@ -244,6 +245,14 @@ export class LooksService {
       return { tipo: 'FORA_DE_ESCOPO', mensagem: FORA_DE_ESCOPO };
     }
 
+    // O app só manda o pedido sem localização quando o celular não conseguiu
+    // (a pessoa recusou nos pop-ups ou o GPS não respondeu). Aí o look sai sem
+    // previsão, e o chat nunca pergunta se vai fazer frio ou calor (30/11/2026).
+    const { localizacao } = dto;
+    if (!localizacao) {
+      this.logger.warn('Pedido sem localização do celular: o look sai sem a previsão do tempo.');
+    }
+
     // Sem o horário, pergunta antes de montar (pedido da Sophia, 10/11/2026):
     // de manhã, à tarde e à noite o clima muda, e a festa de dia não é a da
     // noite. Pergunta quando o horário muda o look: na festa, ou quando há
@@ -252,7 +261,7 @@ export class LooksService {
     // perguntou nesta conversa (sem resposta, o look segue o dia inteiro).
     const horarioMudaOLook =
       intencao.ocasiao === 'FESTA' ||
-      (Boolean(dto.localizacao) && intencao.aquecimento === null && intencao.ocasiao !== 'CASA');
+      (Boolean(localizacao) && intencao.aquecimento === null && intencao.ocasiao !== 'CASA');
     if (
       !horario &&
       horarioMudaOLook &&
@@ -269,17 +278,26 @@ export class LooksService {
     const {
       intencao: comClima,
       clima,
-      avisoClima,
+      avisoClima: avisoDaPrevisao,
       camadaLeve,
       chuvaPrevista,
       frioForte,
     } = await this.aplicarPrevisao(
       intencao,
       diasAte(diaDaConversa(pedido, historico), hojeNoBrasil()),
-      dto.localizacao,
+      localizacao,
       horario,
     );
     intencao = comClima;
+    // Sem localização e sem clima dito, um aviso (uma vez por conversa) no
+    // lugar da antiga pergunta "Vai estar frio ou calor?".
+    const avisoClima =
+      avisoDaPrevisao ??
+      (!localizacao &&
+      intencao.aquecimento === null &&
+      !historico.some((m) => m.texto.includes(AVISO_SEM_LOCALIZACAO))
+        ? AVISO_SEM_LOCALIZACAO
+        : null);
 
     const chuva = chuvaPrevista || falaDeChuva(pedido);
     // Lugar fechado (shopping, cinema): o ar-condicionado esfria. No dia
@@ -359,7 +377,6 @@ export class LooksService {
       avisos: [...avisosDoDia, ...resultado.avisos],
       pergunta: perguntaDoLook({
         temOcasiao: intencao.ocasiao !== null,
-        temClima: intencao.aquecimento !== null,
         historico,
       }),
       pecas: pecasDoLook,
@@ -431,7 +448,7 @@ export class LooksService {
       mensagem: `Pronto, tirei ${nomes} do look.`,
       clima: null,
       avisos: [],
-      pergunta: perguntaDoLook({ temOcasiao: true, temClima: true, historico }),
+      pergunta: perguntaDoLook({ temOcasiao: true, historico }),
       ocasiao: dto.lookMostrado?.ocasiao ?? null,
       pecas: await this.pecasDaResposta(
         pecas,

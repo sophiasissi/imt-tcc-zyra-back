@@ -7,7 +7,6 @@ import { Categoria, Ocasiao } from './taxonomia';
  */
 
 export const PERGUNTA_OCASIAO = 'É para alguma ocasião? Assim eu acerto melhor.';
-export const PERGUNTA_CLIMA = 'Vai estar frio ou calor? Assim eu acerto melhor.';
 export const PERGUNTA_SALVAR = 'Quer que eu salve esse look?';
 
 // Antes da pergunta de salvar, um convite para ajustar o look. Varia para a
@@ -72,20 +71,21 @@ export function entenderRespostaCurta(
 }
 
 /**
- * Uma pergunta só por look, na ordem de quanto ela melhora a sugestão. As de
- * ocasião e de clima aparecem no máximo uma vez por conversa; depois disso, e
- * quando nada falta, a Zyra oferece salvar.
+ * Uma pergunta só por look. A da ocasião aparece no máximo uma vez por
+ * conversa; depois disso, e quando nada falta, a Zyra oferece salvar.
+ *
+ * Não existe pergunta de clima (decisão da Sophia, 30/11/2026): a Zyra não
+ * pergunta se vai fazer frio ou calor, ela consulta a previsão. O que ela
+ * pergunta, antes do look, é o período do dia (`PERGUNTA_QUANDO`).
  */
 export function perguntaDoLook(opcoes: {
   temOcasiao: boolean;
-  temClima: boolean;
   historico: MensagemHistorico[];
   aleatorio?: () => number;
 }) {
   const jaPerguntou = (pergunta: string) => opcoes.historico.some((m) => terminaCom(m, pergunta));
 
   if (!opcoes.temOcasiao && !jaPerguntou(PERGUNTA_OCASIAO)) return PERGUNTA_OCASIAO;
-  if (!opcoes.temClima && !jaPerguntou(PERGUNTA_CLIMA)) return PERGUNTA_CLIMA;
   const sorteio = (opcoes.aleatorio ?? Math.random)();
   const convite = CONVITES_PARA_AJUSTAR[Math.floor(sorteio * CONVITES_PARA_AJUSTAR.length)];
   return `${convite} ${PERGUNTA_SALVAR}`;
