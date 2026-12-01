@@ -76,9 +76,22 @@ const TEMPO_LIMITE_COR_MS = 10_000;
 export class VisionService {
   private readonly logger = new Logger(VisionService.name);
   private readonly baseUrl: string;
+  /**
+   * Chave que só o back e a visão conhecem. A visão escuta na rede (o celular
+   * precisa alcançá-la), então sem ela qualquer aparelho no mesmo Wi-Fi
+   * chamaria o /analyze-clothing e gastaria a OpenAI.
+   */
+  private readonly chave: string | undefined;
 
   constructor(configService: ConfigService) {
     this.baseUrl = configService.getOrThrow<string>('VISION_API_URL');
+    this.chave = configService.get<string>('VISION_API_KEY') || undefined;
+
+    if (!this.chave) {
+      this.logger.error(
+        'VISION_API_KEY ausente no .env: a visão vai recusar o cadastro de peças (401).',
+      );
+    }
   }
 
   async analisarRoupa(
@@ -147,6 +160,7 @@ export class VisionService {
       response = await fetch(`${this.baseUrl}${endpoint}`, {
         method: 'POST',
         body: form,
+        headers: this.chave ? { 'X-Zyra-Chave': this.chave } : {},
         signal: AbortSignal.timeout(tempoLimiteMs),
       });
     } catch (error) {
