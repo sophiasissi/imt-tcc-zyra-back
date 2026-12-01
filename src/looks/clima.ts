@@ -12,6 +12,13 @@ import { Aquecimento } from './taxonomia';
 
 export type Localizacao = { latitude: number; longitude: number };
 
+/**
+ * Sem a localização do celular, o look sai sem a previsão e vem este aviso. A
+ * Zyra não pergunta se vai fazer frio ou calor (decisão da Sophia, 30/11/2026).
+ */
+export const AVISO_SEM_LOCALIZACAO =
+  'Não consegui ver a previsão do tempo: o celular não liberou a localização.';
+
 /** Horas do evento, de 0 a 24, no fuso do lugar (fim exclusive). */
 export type Horario = { inicio: number; fim: number; nome: string };
 
