@@ -71,7 +71,7 @@ const COM_MANGA_NO_NOME: Categoria[] = [
 // Peças que levam "de alfaiataria" no nome. Pelas lojas ("Calça Alfaiataria
 // Pantalona", "Saia de alfaiataria"), o corte é o que identifica a peça, e a
 // fibra (viscose, poliéster) fica na etiqueta: "calça de viscose de
-// alfaiataria" não é como se chama uma peça (pesquisa de 10/11/2026). No
+// alfaiataria" não é como se chama uma peça (pesquisa em nomes de produto). No
 // blazer, o corte já está no nome.
 const ALFAIATARIA_NO_NOME: Categoria[] = ['CALCA', 'SHORT', 'SAIA', 'VESTIDO', 'COLETE'];
 
@@ -99,7 +99,7 @@ export function nomeDaPeca(peca: {
   // O corte de alfaiataria toma o lugar da fibra no nome; sem o corte, o
   // tecido ALFAIATARIA antigo (calça cargo) não entra.
   // Couro e jeans identificam a peça mais que o corte: a calça de couro
-  // sintético com pregas é "Calça de couro", e não "de alfaiataria" (10/11/2026).
+  // sintético com pregas é "Calça de couro", e não "de alfaiataria".
   const fibraMarcante = peca.material && MATERIAL_SEMPRE_NA_PECA.includes(peca.material);
   const material =
     alfaiataria && ALFAIATARIA_NO_NOME.includes(categoria) && !fibraMarcante

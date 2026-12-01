@@ -13,8 +13,7 @@ import { Formalidade, PAPEL_DA_CATEGORIA } from './taxonomia';
  * A análise quase nunca marca FESTA, e às vezes não marca TRABALHO; por isso
  * as peças de dia a dia são aceitáveis nessas ocasiões.
  *
- * Regras revisadas em 23/10/2026 a partir de guias de dress code e de tecidos
- * para treino (as fontes estão no CLAUDE.md):
+ * Regras a partir de guias de dress code e de tecidos para treino:
  * - trabalho: nada curto, decotado, transparente ou de festa (cropped, top, short, saia
  *   casual, brilho, cetim fora da blusa, couro fora da camada e do calçado,
  *   moletom, veludo, soft). Alfaiataria primeiro; jeans é aceitável. Pedido
@@ -22,10 +21,9 @@ import { Formalidade, PAPEL_DA_CATEGORIA } from './taxonomia';
  * - festa: brilho, cetim, couro e veludo primeiro; nada esportivo ou de casa.
  * - academia: tecido sintético que seca rápido (poliamida); malha de algodão
  *   só se não houver outra; moletom só no frio; tênis esportivo.
- * - bota (05/11/2026): pelo cano, veja NOTA_DA_BOTA; nenhuma bota no trabalho
- *   (pedido da Sophia).
- * - salto (05/11/2026): fora do passeio do dia a dia; no motor (`temSalto`).
- * - 10/11/2026: roupa de treino só na atividade física (`eDeTreino`);
+ * - bota: pelo cano, veja NOTA_DA_BOTA; nenhuma bota no trabalho.
+ * - salto: fora do passeio do dia a dia; no motor (`temSalto`).
+ * - roupa de treino só na atividade física (`eDeTreino`);
  *   alfaiataria pelo corte, de qualquer fibra (`eAlfaiataria`); em casa, só
  *   tecido macio e nada estruturado (`compatibilidadeEmCasa`); soft só em
  *   casa; festa de dia com tecido leve e pouco brilho (`NOTA_DA_FESTA_DE_DIA`).
@@ -65,11 +63,11 @@ const FORMAIS: Estilo[] = ['SOCIAL', 'ELEGANTE'];
 
 /**
  * Corte de alfaiataria (vinco, cós estruturado, bolso faca), de qualquer
- * fibra. Alfaiataria é o corte, não o tecido (10/11/2026): a calça de
- * alfaiataria de viscose da Sophia estava salva como "casual de viscose" e saiu
+ * fibra. Alfaiataria é o corte, não o tecido: uma calça de
+ * alfaiataria de viscose estava salva como "casual de viscose" e saiu
  * num look de shopping com camiseta de treino. Sem o campo (peça analisada
  * antes de 10/11/2026), vale o material ALFAIATARIA; com ele, o campo manda
- * (a calça cargo de sarja da Sophia estava com o tecido ALFAIATARIA).
+ * (uma calça cargo de sarja estava com o tecido ALFAIATARIA).
  */
 export function eAlfaiataria(peca: Pick<Peca, 'material'> & Partial<Pick<Peca, 'alfaiataria'>>) {
   if (typeof peca.alfaiataria === 'boolean') return peca.alfaiataria;
@@ -77,7 +75,7 @@ export function eAlfaiataria(peca: Pick<Peca, 'material'> & Partial<Pick<Peca, '
 }
 
 /**
- * Roupa de treino (10/11/2026, pedido da Sophia): a camiseta dry-fit, o short
+ * Roupa de treino: a camiseta dry-fit, o short
  * de corrida e o tênis de treino são para suar, e só vão para a atividade
  * física (academia, corrida, trilha, parque). Fora dela, nunca: nem no
  * passeio, nem em casa.
@@ -86,8 +84,8 @@ const eDeTreino = (peca: PecaOcasiao) => peca.estilo === 'ESPORTIVO';
 
 /**
  * Colete de alfaiataria ou social: compõe o look de trabalho (e de festa, como
- * o colete de cetim com a saia de cetim). No passeio, não (10/11/2026: o colete
- * azul de alfaiataria saiu num look de cinema). O colete casual (jeans,
+ * o colete de cetim com a saia de cetim). No passeio, não (o colete de
+ * alfaiataria saía num look de cinema). O colete casual (jeans,
  * puffer) continua no dia a dia.
  */
 const coleteDeTrabalho = (peca: PecaOcasiao) =>
@@ -128,7 +126,7 @@ const PROIBIDAS_NO_TRABALHO: Categoria[] = ['SHORT', 'CROPPED', 'TOP', 'CORSET']
 const PROIBIDOS_NO_TRABALHO: Material[] = ['SOFT', 'MOLETOM', 'VELUDO'];
 
 /**
- * Bota pelo cano (lista da Sophia, 05/11/2026):
+ * Bota pelo cano:
  * - curto (chelsea, coturno, bota de salto): a mais versátil; dia a dia,
  *   trabalho (com alfaiataria) e passeio;
  * - médio (western, texana, coturno de cano médio): festival, show e rodeio,
@@ -173,7 +171,7 @@ function tecidoDeFestaNoTrabalho(peca: PecaOcasiao) {
 /**
  * Saia e vestido no trabalho: só com o comprimento conferido pela análise
  * (`curta` = false, do joelho para baixo). A minissaia de alfaiataria entrou
- * num look de trabalho em 23/10/2026; na dúvida (peça antiga, sem a
+ * num look de trabalho; na dúvida (peça antiga, sem a
  * informação), fica de fora. A saia ainda precisa ser de alfaiataria ou social.
  */
 function saiaOuVestidoDeTrabalho(peca: PecaOcasiao) {
@@ -210,12 +208,11 @@ function serveNoTrabalhoFormal(peca: PecaOcasiao) {
   }
 }
 
-// Soft é tecido de pijama e pelúcia: só em casa (10/11/2026; antes também
-// entrava no dia a dia).
+// Soft é tecido de pijama e pelúcia: só em casa.
 const SO_PARA_CASA: Material[] = ['SOFT'];
 
 /**
- * Ficar em casa (10/11/2026, pedido da Sophia): o look "Dia de descanso" veio
+ * Ficar em casa: o look "Dia de descanso" vinha
  * com uma polo de trabalho, uma calça estampada de sair e tênis de treino.
  * Pelos guias de homewear, em casa vale o tecido macio e a peça folgada:
  * moletom, malha, soft, tricô, viscose e linho; nada estruturado (camisa,
@@ -288,8 +285,7 @@ function serveNaAcademia(peca: PecaOcasiao, aquecimento: Aquecimento | null | un
 }
 
 /**
- * Corset pelo tecido (lista da Sophia, 28/10/2026, com os eventos em que cada
- * um é usado):
+ * Corset pelo tecido (com os eventos em que cada um é usado):
  * - couro, com brilho ou transparência: balada, festa e show;
  * - renda, bordado ou jeans: festa country;
  * - veludo, cetim ou renda: encontro e jantar;
@@ -345,7 +341,7 @@ export function compatibilidade(
           !saiaOuVestidoDeTrabalho(peca)) ||
         peca.estilo === 'ESPORTIVO' ||
         eCalcadoDeCasaOuPraia(peca) ||
-        // Bota não vai para o trabalho (pedido da Sophia, 05/11/2026).
+        // Bota não vai para o trabalho.
         peca.categoria === 'BOTA' ||
         (contexto.formalidade === 'ALTA' && !serveNoTrabalhoFormal(peca))
       ) {
@@ -356,7 +352,7 @@ export function compatibilidade(
 
     case 'FESTA':
       if (
-        // Short não vai para festa (decisão de 20/10/2026).
+        // Short não vai para festa.
         peca.categoria === 'SHORT' ||
         peca.estilo === 'ESPORTIVO' ||
         // Moletom é de casa e de dia a dia, mesmo na festa mais simples.

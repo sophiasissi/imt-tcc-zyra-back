@@ -7,14 +7,14 @@ import { Aquecimento } from './taxonomia';
  *
  * Fonte: Open-Meteo (https://open-meteo.com), gratuita e sem chave. A previsão
  * diária cobre 16 dias a partir de hoje, no fuso da própria localização, e a
- * hora a hora (10/11/2026) dá a temperatura das horas do evento.
+ * hora a hora dá a temperatura das horas do evento.
  */
 
 export type Localizacao = { latitude: number; longitude: number };
 
 /**
  * Sem a localização do celular, o look sai sem a previsão e vem este aviso. A
- * Zyra não pergunta se vai fazer frio ou calor (decisão da Sophia, 30/11/2026).
+ * Zyra não pergunta se vai fazer frio ou calor: ela consulta a previsão.
  */
 export const AVISO_SEM_LOCALIZACAO =
   'Não consegui ver a previsão do tempo: o celular não liberou a localização.';
@@ -38,7 +38,7 @@ export type Previsao = {
   maxima: number;
   chanceDeChuva: number | null;
   /**
-   * Com o horário do evento (10/11/2026): o look segue a temperatura dessas
+   * Com o horário do evento: o look segue a temperatura dessas
    * horas, e não a do dia inteiro, que vai de um extremo ao outro.
    */
   horario?: PrevisaoDoHorario | null;
@@ -46,7 +46,7 @@ export type Previsao = {
 
 export const DIAS_DE_PREVISAO = 16;
 
-// Faixas de temperatura (revistas em 05/11/2026). A tabela de roupa por
+// Faixas de temperatura. A tabela de roupa por
 // temperatura da Weathernews (meteorologia do Japão) põe manga curta a partir
 // de 25 °C, manga longa abaixo disso, cardigã abaixo de 20 °C e suéter abaixo
 // de 16 °C, e avisa para não escolher a roupa pela temperatura da manhã.
@@ -95,8 +95,8 @@ export function pedeCamadaLeve(previsao: Previsao) {
 
 /**
  * Frio forte: média de 13 °C ou menos no horário do evento (ou no dia). É o
- * frio do casaco pesado (puffer, parka, sobretudo), pedido da Sophia
- * (10/11/2026). Pelos guias de camadas, entre 15 e 8 °C já vai casaco; o
+ * frio do casaco pesado (puffer, parka, sobretudo). Pelos guias de camadas,
+ * entre 15 e 8 °C já vai casaco; o
  * puffer leve sozinho aguenta até uns 10 °C.
  */
 export const MEDIA_FRIO_FORTE = 13;
@@ -141,7 +141,7 @@ const faixaEmGraus = (minima: number, maxima: number) =>
 /**
  * Frase curta que diz de onde veio o clima do look:
  * "Pela previsão, hoje vai ser um dia fresco (13 a 21 °C) e pode chover."
- * Com o horário do evento, mais uma frase (10/11/2026):
+ * Com o horário do evento, mais uma frase:
  * "Pela previsão, sábado (15/11) vai ser um dia fresco (13 a 24 °C). À noite,
  * deve fazer de 15 a 18 °C."
  */

@@ -13,12 +13,9 @@ import {
 // src/clothing_analysis/taxonomy.py da visão.
 export const CATEGORIAS = Object.values(Categoria);
 export const ESTILOS = Object.values(Estilo);
-export const ESTAMPAS = Object.values(Estampa);
 export const OCASIOES = Object.values(Ocasiao);
 export const AQUECIMENTOS = Object.values(Aquecimento);
 export const MATERIAIS = Object.values(Material);
-export const MANGAS = Object.values(Manga);
-export const CANOS = Object.values(Cano);
 
 export { Aquecimento, Cano, Categoria, Estampa, Estilo, Manga, Material, Ocasiao };
 
@@ -64,7 +61,7 @@ export const PAPEL_DA_CATEGORIA: Record<Categoria, Papel> = {
   // O body é fechado entre as pernas, mas se veste como blusa: vai com calça,
   // short ou saia.
   BODY: 'SUPERIOR',
-  // O corset se usa sozinho; por cima da camisa social, só o colete (28/10/2026).
+  // O corset se usa sozinho; por cima da camisa social, só o colete.
   CORSET: 'SUPERIOR',
   MOLETOM: 'SUPERIOR',
   SUETER: 'SUPERIOR',

@@ -72,8 +72,8 @@ export class LooksSalvosService {
     const existente = candidatos.find((look) => mesmasPecas(look.pecas.map((p) => p.pecaId)));
 
     if (existente) {
-      // Sem isto, o look ficava na posição antiga: no evento de 24/10/2026,
-      // com vários "Dia de trabalho" parecidos, parecia que não tinha salvo.
+      // Sem isto, o look ficava na posição antiga: com vários "Dia de
+      // trabalho" parecidos, parecia que não tinha salvo.
       const atualizado = await this.prisma.look.update({
         where: { id: existente.id },
         data: { salvoEm: new Date() },

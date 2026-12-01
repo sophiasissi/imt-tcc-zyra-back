@@ -4,7 +4,7 @@ import { eAlfaiataria } from './ocasioes';
 import { FORMALIDADE_DO_ESTILO, NIVEL_FORMALIDADE, PAPEL_DA_CATEGORIA } from './taxonomia';
 
 /**
- * Conjunto (pedido da Sophia, 10/11/2026): peça de cima e de baixo feitas para
+ * Conjunto: peça de cima e de baixo feitas para
  * irem juntas, como o colete e a calça de alfaiataria azul claro, o corset e a
  * saia de couro preta, o cropped e a saia de cetim branca, o casaco e a calça
  * de moletom. O motor dá preferência ao look com o conjunto inteiro.
@@ -13,7 +13,7 @@ import { FORMALIDADE_DO_ESTILO, NIVEL_FORMALIDADE, PAPEL_DA_CATEGORIA } from './
  * - a mesma cor exata (o mesmo símbolo ColorADD, com o tom) e a mesma
  *   estampa; estampada, também a mesma cor secundária;
  * - o mesmo tecido, ou as duas com corte de alfaiataria (o colete de linho e a
- *   calça de viscose da Sophia são o mesmo tecido, lido diferente pela IA);
+ *   calça de viscose de um conjunto são o mesmo tecido, lido diferente pela IA);
  * - formalidade parecida (o estilo varia na análise: o colete saiu SOCIAL e a
  *   calça, CASUAL).
  * Peça BASICO não forma conjunto: camiseta básica preta com saia de malha
@@ -37,7 +37,7 @@ export function formamConjunto(a: PecaConjunto, b: PecaConjunto) {
   if (cima.estilo === 'BASICO' || baixo.estilo === 'BASICO') return false;
   if (cima.colorAddSymbol !== baixo.colorAddSymbol) return false;
   // Logo é detalhe: o casaco de moletom com logo e a calça lisa da mesma cor
-  // são o conjunto da Sophia (10/11/2026).
+  // formam um conjunto.
   const estampa = (p: PecaConjunto) => (p.estampa === 'LOGO' ? 'LISO' : p.estampa);
   if (estampa(cima) !== estampa(baixo)) return false;
   if (

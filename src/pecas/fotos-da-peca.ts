@@ -6,7 +6,7 @@ import { S3Service } from '../storage/s3.service';
 /**
  * Miniatura da foto da peça, para os cards do armário, da galeria e do chat.
  *
- * Em 20/10/2026, as 41 peças do armário do Gustavo somavam 52 MB (fotos de
+ * Num armário de 41 peças, as fotos somavam 52 MB (fotos de
  * 4032 px, ~1,3 MB cada) e levavam 23 s para carregar; em miniatura de 480 px
  * ficaram com ~30 KB cada (1,2 MB no total). A foto inteira só é baixada ao
  * ampliar a peça.

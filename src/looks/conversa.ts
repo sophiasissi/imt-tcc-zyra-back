@@ -74,7 +74,7 @@ export function entenderRespostaCurta(
  * Uma pergunta só por look. A da ocasião aparece no máximo uma vez por
  * conversa; depois disso, e quando nada falta, a Zyra oferece salvar.
  *
- * Não existe pergunta de clima (decisão da Sophia, 30/11/2026): a Zyra não
+ * Não existe pergunta de clima: a Zyra não
  * pergunta se vai fazer frio ou calor, ela consulta a previsão. O que ela
  * pergunta, antes do look, é o período do dia (`PERGUNTA_QUANDO`).
  */
@@ -115,7 +115,7 @@ const PALAVRA_DE_COR =
 const BALADA = /\b(balada|baladinha|boate|night|rave|clube noturno|sair (pra|para) dan[cç]ar)\b/;
 
 /**
- * Pedido de look para balada (pedido da Sophia, 05/11/2026): sem saia longa e
+ * Pedido de look para balada: sem saia longa e
  * com tênis no lugar do salto, a não ser que a pessoa peça o salto. A IA marca
  * a balada como FESTA, junto com casamento e jantar; aqui o texto decide.
  */
@@ -136,7 +136,7 @@ const ENCONTRO =
   /\b(date|encontro|crush|ficante|paquera|namorad[oa]|jantar rom[aâ]ntico|sair com (ela|ele|algu[eé]m|uma (garota|menina|mina)|um (garoto|menino|cara)))\b/;
 
 /**
- * Pedido de look para um encontro. Date não é festa (decisão de 20/10/2026):
+ * Pedido de look para um encontro. Date não é festa:
  * é um look casual arrumado, sem peça social.
  */
 export function falaDeEncontro(mensagem: string) {
@@ -148,7 +148,7 @@ function semAcento(texto: string) {
   return normalizar(texto).normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
-// Atividade em que a pessoa vai suar (pedido da Sophia, 10/11/2026): é o que
+// Atividade em que a pessoa vai suar: é o que
 // libera a roupa de treino. Academia, corrida, trilha, bike, parque.
 const ATIVIDADE_FISICA =
   /\b(academia|treino|treinar|malhar|correr|corrida|caminhada|caminhar|trilha|pedalar|pedal|bike|bicicleta|crossfit|pilates|yoga|ioga|funcional|musculacao|futebol|futsal|volei|basquete|beach tennis|natacao|nadar|patinar|skate|parque)\b/;
@@ -175,7 +175,7 @@ const PALAVRAS_DA_OCASIAO: [Ocasiao, RegExp][] = [
   ],
 ];
 
-// Pedido de conforto (pedido da Sophia, 10/11/2026): "look confortável para
+// Pedido de conforto: "look confortável para
 // uma viagem de carro longa" veio com cropped e calça de couro. Viagem e
 // trajeto longo sentado também pedem conforto.
 const CONFORTO =
@@ -191,8 +191,8 @@ export function pedeConforto(mensagem: string, historico: MensagemHistorico[] = 
 /**
  * A ocasião que a mensagem diz com todas as letras, ou null. A IA lia
  * "trabalho amanhã" como um evento sem nome e perguntava "Qual o tipo de
- * trabalho?" (10/11/2026; a regra do prompt é para "tenho um evento
- * amanhã"). Com a ocasião clara, o chat não pergunta.
+ * trabalho?" (a regra do prompt é para "tenho um evento amanhã"). Com a
+ * ocasião clara, o chat não pergunta.
  */
 export function ocasiaoDoTexto(mensagem: string): Ocasiao | null {
   const texto = semAcento(mensagem);
@@ -200,7 +200,7 @@ export function ocasiaoDoTexto(mensagem: string): Ocasiao | null {
 }
 
 /**
- * Pergunta do horário (pedido da Sophia, 10/11/2026): o dia vai de um extremo
+ * Pergunta do horário: o dia vai de um extremo
  * ao outro (manhã fria, tarde quente, noite fria), e a previsão do horário do
  * evento acerta mais o look. Também diz se a festa é de dia ou à noite.
  */
@@ -208,11 +208,11 @@ export const PERGUNTA_QUANDO =
   'Quando vai ser? Me conta o dia e se é de manhã, à tarde ou à noite, que eu confiro a previsão do tempo para esse horário.';
 /**
  * Com o dia já dito ("look pra trabalhar amanhã"), só o período: perguntar o
- * dia de novo soa como se a Zyra não tivesse lido (pedido da Sophia).
+ * dia de novo soa como se a Zyra não tivesse lido.
  */
 export const PERGUNTA_PERIODO_DO_DIA =
   'Vai ser de manhã, à tarde ou à noite? Assim eu confiro a previsão do tempo para esse horário.';
-// A pergunta antiga, só da festa (10/11/2026, primeira versão): uma conversa
+// A pergunta antiga, só da festa (primeira versão): uma conversa
 // aberta com ela continua valendo.
 const PERGUNTA_PERIODO_ANTIGA =
   'A festa vai ser de dia ou à noite? Assim eu acerto o tecido e o brilho do look.';
@@ -324,8 +324,7 @@ export function horarioDoEvento(
 }
 
 /**
- * Horário que a ocasião já diz, sem perguntar (pedido da Sophia, 10/11/2026:
- * "trabalhar é o dia inteiro"):
+ * Horário que a ocasião já diz, sem perguntar ("trabalhar é o dia inteiro"):
  * - trabalho: o expediente, das 7h às 19h, com a ida e a volta (a manhã fria
  *   da ida entra na faixa e pede a camada);
  * - praia: durante o dia, das 9h às 17h.
@@ -405,7 +404,7 @@ const PEDE_LONGA =
   /\b(long[ao]s?|mais long[ao]|midi|comprid[ao]|ate o joelho|abaixo do joelho|ate o pe)\b/;
 
 /**
- * Comprimento pedido para saia e vestido (10/11/2026: "troque a saia, quero
+ * Comprimento pedido para saia e vestido ("troque a saia, quero
  * uma mais curta" trocou por outra saia longa; a IA não tem campo de
  * comprimento). Só a mensagem atual: "manga longa" e "cano curto" não contam.
  */
@@ -446,7 +445,7 @@ export function lugarFechado(mensagem: string, historico: MensagemHistorico[] = 
 
 /**
  * Aviso do ar-condicionado num dia quente. O look segue a previsão (sem
- * casaco no calor, decisão da Sophia de 06/11/2026); o aviso só lembra de
+ * casaco no calor); o aviso só lembra de
  * levar uma peça leve.
  */
 export function avisoDeArCondicionado(lugar: string) {
@@ -528,7 +527,7 @@ const PALAVRAS_DA_CAMADA: Record<string, Categoria[]> = {
 
 /**
  * Pedido para tirar uma peça do look da tela ("tira a jaqueta"), sem trocar
- * por outra (pedido da Sophia, 10/11/2026: "remove a jaqueta" virou outra
+ * por outra ("remove a jaqueta" virava outra
  * camisa no lugar). Devolve as categorias citadas, ou null se a mensagem não
  * é um pedido de remover.
  */
