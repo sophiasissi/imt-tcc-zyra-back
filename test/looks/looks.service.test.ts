@@ -5,9 +5,8 @@ import { NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Peca } from '@prisma/client';
 
-import { ClimaService, Horario, Previsao } from '../../src/looks/clima';
+import { AVISO_SEM_LOCALIZACAO, ClimaService, Horario, Previsao } from '../../src/looks/clima';
 import {
-  PERGUNTA_CLIMA,
   PERGUNTA_OCASIAO,
   PERGUNTA_PERIODO_DO_DIA,
   PERGUNTA_QUANDO,
@@ -204,6 +203,7 @@ describe('LooksService.sugerir', () => {
 
   const LOCAL = { latitude: -23.55, longitude: -46.63 };
   const zyra = (texto: string) => ({ autor: 'zyra' as const, texto });
+  const usuario = (texto: string) => ({ autor: 'usuario' as const, texto });
   const lookNaTela = armarioCompleto.slice(0, 2).map((p) => p.id);
 
   it('salvar de novo o mesmo look avisa que ele já estava salvo', async () => {
@@ -296,7 +296,7 @@ ${PERGUNTA_SALVAR}`),
     assert.equal(servico.salvos.length, 0);
   });
 
-  it('pergunta a ocasião, depois o clima, depois oferece salvar', async () => {
+  it('pergunta a ocasião e depois oferece salvar, sem perguntar o clima', async () => {
     const semNada = criarServico(armarioCompleto, intencao());
     const r1 = await semNada.sugerir('sub', { mensagem: 'monta um look' });
     assert.equal(r1.tipo === 'LOOK' && r1.pergunta, PERGUNTA_OCASIAO);
@@ -305,7 +305,8 @@ ${PERGUNTA_SALVAR}`),
       mensagem: 'outro',
       historico: [zyra(`look\n\n${PERGUNTA_OCASIAO}`)],
     });
-    assert.equal(r2.tipo === 'LOOK' && r2.pergunta, PERGUNTA_CLIMA);
+    assert.ok(r2.tipo === 'LOOK' && r2.pergunta.endsWith(PERGUNTA_SALVAR));
+    assert.doesNotMatch(r2.tipo === 'LOOK' ? r2.pergunta : '', /frio ou calor/);
 
     const completo = criarServico(
       armarioCompleto,
@@ -329,6 +330,64 @@ ${PERGUNTA_SALVAR}`),
     if (r.tipo !== 'LOOK') return;
     assert.equal(r.clima, 'Pela previsão, amanhã vai ser um dia frio (10 a 18 °C) e pode chover.');
     assert.ok(r.pergunta.endsWith(PERGUNTA_SALVAR), 'com a previsão, não pergunta do clima');
+  });
+
+  it('com localização, pergunta o período e usa a previsão dessas horas', async () => {
+    // Caso da Sophia (30/11/2026): "look para a academia". Aqui é um passeio
+    // porque o armário de teste não tem roupa de treino; a pergunta e a
+    // previsão não dependem da ocasião.
+    const servico = criarServico(armarioCompleto, intencao({ ocasiao: 'DIA_A_DIA' }), {
+      previsao: {
+        diasAPartirDeHoje: 0,
+        minima: 14,
+        maxima: 26,
+        chanceDeChuva: 0,
+        horario: { nome: 'De manhã', minima: 14, maxima: 20, chanceDeChuva: 0 },
+      },
+    });
+    const r1 = await servico.sugerir('sub', { mensagem: 'look para passear', localizacao: LOCAL });
+    assert.deepEqual(r1, { tipo: 'PERGUNTA', mensagem: PERGUNTA_QUANDO });
+
+    const r2 = await servico.sugerir('sub', {
+      mensagem: 'hoje de manhã',
+      historico: [usuario('look para passear'), zyra(PERGUNTA_QUANDO)],
+      localizacao: LOCAL,
+    });
+    assert.equal(r2.tipo, 'LOOK');
+    if (r2.tipo !== 'LOOK') return;
+    assert.equal(servico.horariosConsultados.at(-1)?.nome, 'De manhã');
+    assert.match(r2.clima ?? '', /^Pela previsão, hoje .* De manhã, deve fazer de 14 a 20 °C\.$/);
+    assert.doesNotMatch(r2.pergunta, /frio ou calor/);
+  });
+
+  it('sem localização, o look sai com um aviso e sem perguntar o clima', async () => {
+    const servico = criarServico(armarioCompleto, intencao({ ocasiao: 'DIA_A_DIA' }));
+    const r1 = await servico.sugerir('sub', { mensagem: 'look para passear' });
+    assert.equal(r1.tipo, 'LOOK');
+    if (r1.tipo !== 'LOOK') return;
+    assert.deepEqual(servico.consultasClima, []);
+    assert.ok(r1.avisos.includes(AVISO_SEM_LOCALIZACAO));
+    assert.doesNotMatch(r1.pergunta, /frio ou calor/);
+
+    // O aviso aparece uma vez por conversa.
+    const r2 = await servico.sugerir('sub', {
+      mensagem: 'outro',
+      historico: [usuario('look para passear'), zyra(`look\n\n${AVISO_SEM_LOCALIZACAO}`)],
+    });
+    assert.ok(r2.tipo === 'LOOK' && !r2.avisos.includes(AVISO_SEM_LOCALIZACAO));
+  });
+
+  it('com o período na primeira mensagem, não pergunta e já usa a previsão', async () => {
+    const servico = criarServico(armarioCompleto, intencao({ ocasiao: 'DIA_A_DIA' }), {
+      previsao: { diasAPartirDeHoje: 0, minima: 18, maxima: 22, chanceDeChuva: 0 },
+    });
+    const r = await servico.sugerir('sub', {
+      mensagem: 'look para passear à noite',
+      localizacao: LOCAL,
+    });
+    assert.equal(r.tipo, 'LOOK');
+    assert.equal(servico.horariosConsultados.at(-1)?.nome, 'À noite');
+    assert.ok(r.tipo === 'LOOK' && r.clima?.startsWith('Pela previsão, hoje'));
   });
 
   it('na troca de peça, diz só o que mudou', async () => {
