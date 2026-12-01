@@ -41,6 +41,10 @@ export class AuthService {
   }
 
   private handleCognitoError(error: unknown): never {
+    // Os erros esperados (senha ou código errado) não são registrados; os
+    // genéricos, sim: sem o log, uma falha da AWS não deixa rastro no terminal.
+    const nome = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+
     if (error instanceof CognitoIdentityProviderServiceException) {
       switch (error.name) {
         case 'UsernameExistsException':
@@ -89,12 +93,14 @@ export class AuthService {
           );
 
         default:
+          this.logger.error(`Erro do Cognito não mapeado (${nome})`);
           throw new BadRequestException(
             'Não foi possível concluir a operação. Tente novamente em alguns instantes.',
           );
       }
     }
 
+    this.logger.error(`Falha ao falar com o Cognito (${nome})`);
     throw new BadRequestException(
       'Não foi possível concluir a operação. Tente novamente em alguns instantes.',
     );
