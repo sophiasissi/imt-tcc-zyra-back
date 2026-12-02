@@ -215,6 +215,26 @@ describe('UsersService.deleteMe', () => {
     assert.equal(banco.estado.pecas.length, 2);
     assert.deepEqual(fotosApagadas, []);
   });
+
+  it('conta com senha e sem a senha no pedido: recusa sem apagar nada', async () => {
+    const { servico, passos } = criarServico(banco);
+
+    await assert.rejects(servico.deleteMe('sub', 'token', undefined), BadRequestException);
+
+    assert.ok(banco.estado.usuario);
+    assert.deepEqual(passos, []);
+  });
+
+  it('conta do Google: exclui sem pedir senha (ela não existe)', async () => {
+    const { servico, passos, fotosApagadas } = criarServico(banco);
+
+    const r = await servico.deleteMe('sub', 'token', undefined, { contaGoogle: true });
+
+    assert.equal(r.message, 'Sua conta foi excluída.');
+    assert.equal(banco.estado.usuario, null);
+    assert.deepEqual(passos, ['cognito']);
+    assert.equal(fotosApagadas.length, 2);
+  });
 });
 
 describe('UsersService: foto de perfil', () => {

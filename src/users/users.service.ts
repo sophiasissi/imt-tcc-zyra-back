@@ -180,17 +180,31 @@ export class UsersService {
    * falhar, o banco volta atras e nada se perde; a pessoa pode tentar de novo.
    * As fotos saem depois do commit, sem derrubar a exclusao: uma foto orfa no
    * bucket privado e' melhor que uma conta pela metade (fica no log).
+   *
+   * A conta do Google nao tem senha: quem prova a identidade e' o login
+   * recente pelo Google (o token que chegou aqui).
    */
-  async deleteMe(cognitoSub: string, accessToken: string, senha: string) {
+  async deleteMe(
+    cognitoSub: string,
+    accessToken: string,
+    senha: string | undefined,
+    { contaGoogle = false }: { contaGoogle?: boolean } = {},
+  ) {
     const usuario = await this.buscarUsuario(cognitoSub);
 
-    if (!usuario.email) {
-      throw new BadRequestException(
-        'Não foi possível confirmar sua identidade. Entre novamente e tente de novo.',
-      );
-    }
+    if (!contaGoogle) {
+      if (!usuario.email) {
+        throw new BadRequestException(
+          'Não foi possível confirmar sua identidade. Entre novamente e tente de novo.',
+        );
+      }
 
-    await this.authService.confirmarSenha(usuario.email, senha);
+      if (!senha) {
+        throw new BadRequestException('Digite sua senha para confirmar a exclusão.');
+      }
+
+      await this.authService.confirmarSenha(usuario.email, senha);
+    }
 
     const fotos = await this.prisma.$transaction(
       async (tx) => {

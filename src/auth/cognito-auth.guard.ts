@@ -38,6 +38,9 @@ export class CognitoAuthGuard implements CanActivate {
         // O proprio token, para as rotas que agem no Cognito em nome do
         // usuario (trocar a senha, excluir a conta).
         accessToken: token,
+        // Quem entrou pelo Google tem o usuario "google_<id>" no Cognito e
+        // nenhuma senha: excluir a conta nao pode pedir uma.
+        contaGoogle: /^google_/i.test(String(payload.username ?? '')),
       };
 
       return true;
